@@ -1,7 +1,6 @@
 from sidusai.plugins.web.tavily.components import TavilyClientComponent, TavilySearchValue
 from sidusai.plugins.web.tavily.components import TavilyMapValue, TavilyCrawlValue
 
-
 def tavily_search_skill(value: TavilySearchValue, client: TavilyClientComponent) -> TavilySearchValue:
     """
     Perform a Tavily search and enrich the value with results.
@@ -15,7 +14,6 @@ def tavily_search_skill(value: TavilySearchValue, client: TavilyClientComponent)
     value.response_time = response.response_time
     return value
 
-
 def tavily_map_skill(value: TavilyMapValue, client: TavilyClientComponent) -> TavilyMapValue:
     """
     Perform a Tavily map call and enrich the value with results.
@@ -25,7 +23,6 @@ def tavily_map_skill(value: TavilyMapValue, client: TavilyClientComponent) -> Ta
     value.map = response.response.get('map') if isinstance(response.response, dict) else None
     value.raw_response = response.response
     return value
-
 
 def tavily_crawl_skill(value: TavilyCrawlValue, client: TavilyClientComponent) -> TavilyCrawlValue:
     """

@@ -9,7 +9,6 @@ __default_api_url__ = 'https://api.tavily.com'
 __default_max_results__ = 5
 __default_search_depth__ = 'basic'  # allowed: basic | advanced
 
-
 class TavilyResponse:
     """
     Lightweight wrapper around the Tavily search response.
@@ -23,7 +22,6 @@ class TavilyResponse:
         self.images = payload.get('images', [])
         self.response_time = payload.get('response_time')
         self.response = payload
-
 
 class TavilyClientComponent:
     """
@@ -148,7 +146,6 @@ class TavilyClientComponent:
         except json.JSONDecodeError:
             return {'raw': content}
 
-
 class TavilySearchValue(AgentValue):
     """
     AgentValue wrapper for Tavily search results.
@@ -179,7 +176,6 @@ class TavilyMapValue(AgentValue):
         self.map: Optional[Any] = None
         self.status_code: Optional[int] = None
         self.raw_response: Optional[dict[str, Any]] = None
-
 
 class TavilyCrawlValue(AgentValue):
     """

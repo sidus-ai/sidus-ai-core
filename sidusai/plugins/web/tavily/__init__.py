@@ -7,13 +7,16 @@ import sidusai.plugins.web.tavily.skills as skills
 __default_agent_name__ = 'tavily_agent'
 
 
+from typing import Optional
+
+
 class TavilySearchPlugin(sai.AgentPlugin):
     """
     Plugin that provides Tavily web search capability.
     """
 
-    def __init__(self, api_key: str, api_url: str, max_results: int,
-                 search_depth: str, include_answer: bool = True,
+    def __init__(self, api_key: str, api_url: Optional[str] = None, max_results: Optional[int] = None,
+                 search_depth: Optional[str] = None, include_answer: bool = True,
                  include_images: bool = False, include_raw_content: bool = False):
         super().__init__()
         self.api_key = api_key
@@ -68,8 +71,8 @@ class TavilySearchAgent(sai.Agent):
     Agent that performs Tavily search, map, and crawl operations.
     """
 
-    def __init__(self, api_key: str, api_url: str, max_results: int,
-                 search_depth: str, include_answer: bool = True,
+    def __init__(self, api_key: str, api_url: Optional[str] = None, max_results: Optional[int] = None,
+                 search_depth: Optional[str] = None, include_answer: bool = True,
                  include_images: bool = False, include_raw_content: bool = False):
         super().__init__(__default_agent_name__)
 
