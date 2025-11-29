@@ -12,8 +12,8 @@ class TavilySearchPlugin(sai.AgentPlugin):
     Plugin that provides Tavily web search capability.
     """
 
-    def __init__(self, api_key: str, api_url: str = None, max_results: int = None,
-                 search_depth: str = None, include_answer: bool = True,
+    def __init__(self, api_key: str, api_url: str, max_results: int,
+                 search_depth: str, include_answer: bool = True,
                  include_images: bool = False, include_raw_content: bool = False):
         super().__init__()
         self.api_key = api_key
@@ -27,6 +27,8 @@ class TavilySearchPlugin(sai.AgentPlugin):
     def apply_plugin(self, agent: sai.Agent):
         agent.add_component_builder(self._build_client)
         agent.add_skill(skills.tavily_search_skill)
+        agent.add_skill(skills.tavily_map_skill)
+        agent.add_skill(skills.tavily_crawl_skill)
 
     def _build_client(self) -> components.TavilyClientComponent:
         return components.TavilyClientComponent(
@@ -47,13 +49,27 @@ class TavilySearchTask(sai.CompletedAgentTask):
     pass
 
 
+class TavilyMapTask(sai.CompletedAgentTask):
+    """
+    Task wrapper for Tavily map.
+    """
+    pass
+
+
+class TavilyCrawlTask(sai.CompletedAgentTask):
+    """
+    Task wrapper for Tavily crawl.
+    """
+    pass
+
+
 class TavilySearchAgent(sai.Agent):
     """
-    Agent that performs a single Tavily search and returns results.
+    Agent that performs Tavily search, map, and crawl operations.
     """
 
-    def __init__(self, api_key: str, api_url: str = None, max_results: int = None,
-                 search_depth: str = None, include_answer: bool = True,
+    def __init__(self, api_key: str, api_url: str, max_results: int,
+                 search_depth: str, include_answer: bool = True,
                  include_images: bool = False, include_raw_content: bool = False):
         super().__init__(__default_agent_name__)
 
@@ -68,9 +84,13 @@ class TavilySearchAgent(sai.Agent):
         )
         plugin.apply_plugin(self)
 
-        task_skills = [skills.tavily_search_skill]
-        task_skill_names = _cp.build_and_register_task_skill_names(task_skills, self)
-        self.task_registration(TavilySearchTask, skill_names=task_skill_names)
+        search_skill_names = _cp.build_and_register_task_skill_names([skills.tavily_search_skill], self)
+        map_skill_names = _cp.build_and_register_task_skill_names([skills.tavily_map_skill], self)
+        crawl_skill_names = _cp.build_and_register_task_skill_names([skills.tavily_crawl_skill], self)
+
+        self.task_registration(TavilySearchTask, skill_names=search_skill_names)
+        self.task_registration(TavilyMapTask, skill_names=map_skill_names)
+        self.task_registration(TavilyCrawlTask, skill_names=crawl_skill_names)
 
     def search(self, query: str, handler):
         if query is None or len(query.strip()) == 0:
@@ -78,4 +98,20 @@ class TavilySearchAgent(sai.Agent):
 
         value = components.TavilySearchValue(query=query)
         task = TavilySearchTask(self).data(value).then(handler)
+        self.task_execute(task)
+
+    def map(self, query: str, handler):
+        if query is None or len(query.strip()) == 0:
+            raise ValueError('Query can not be empty')
+
+        value = components.TavilyMapValue(query=query)
+        task = TavilyMapTask(self).data(value).then(handler)
+        self.task_execute(task)
+
+    def crawl(self, url: str, handler):
+        if url is None or len(url.strip()) == 0:
+            raise ValueError('Url can not be empty')
+
+        value = components.TavilyCrawlValue(url=url)
+        task = TavilyCrawlTask(self).data(value).then(handler)
         self.task_execute(task)

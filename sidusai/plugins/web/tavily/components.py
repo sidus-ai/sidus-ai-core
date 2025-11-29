@@ -1,12 +1,14 @@
 import json
 import urllib.request
 import urllib.error
+from typing import Optional, List, Any
 
 from sidusai.core.plugin import AgentValue
 
 __default_api_url__ = 'https://api.tavily.com'
 __default_max_results__ = 5
 __default_search_depth__ = 'basic'  # allowed: basic | advanced
+
 
 class TavilyResponse:
     """
@@ -48,8 +50,8 @@ class TavilyClientComponent:
         self.include_raw_content = include_raw_content
 
     def search(self, query: str,
-               include_domains: list | None = None,
-               exclude_domains: list | None = None,
+               include_domains: Optional[List[str]] = None,
+               exclude_domains: Optional[List[str]] = None,
                **overrides) -> TavilyResponse:
         """
         Perform a Tavily search.
@@ -90,7 +92,31 @@ class TavilyClientComponent:
         status_code, data = self._post('/extract', payload)
         return TavilyResponse(status_code, data)
 
-    def _post(self, path: str, payload: dict) -> tuple:
+    def crawl(self, url: str, **overrides) -> TavilyResponse:
+        """
+        Crawl a URL (and linked pages, depending on Tavily account limits).
+        """
+        payload = {
+            'api_key': self.api_key,
+            'url': url
+        }
+        payload.update(overrides)
+        status_code, data = self._post('/crawl', payload)
+        return TavilyResponse(status_code, data)
+
+    def map(self, query: str, **overrides) -> TavilyResponse:
+        """
+        Generate a research map for a query.
+        """
+        payload = {
+            'api_key': self.api_key,
+            'query': query
+        }
+        payload.update(overrides)
+        status_code, data = self._post('/map', payload)
+        return TavilyResponse(status_code, data)
+
+    def _post(self, path: str, payload: dict) -> tuple[int, dict]:
         body = json.dumps(payload).encode('utf-8')
         request = urllib.request.Request(
             url=f'{self.api_url}{path}',
@@ -130,13 +156,39 @@ class TavilySearchValue(AgentValue):
 
     def __init__(self, query: str):
         super().__init__()
-        self.query = query
-        self.answer = None
-        self.results = []
-        self.status_code = None
-        self.raw_response = None
-        self.images = []
-        self.response_time = None
+        self.query: str = query
+        self.answer: Optional[Any] = None
+        self.results: list[Any] = []
+        self.status_code: Optional[int] = None
+        self.raw_response: Optional[dict[str, Any]] = None
+        self.images: list[Any] = []
+        self.response_time: Optional[float] = None
 
-    def top_result(self):
+    def top_result(self) -> Any | None:
         return self.results[0] if len(self.results) > 0 else None
+
+
+class TavilyMapValue(AgentValue):
+    """
+    AgentValue wrapper for Tavily map responses.
+    """
+
+    def __init__(self, query: str):
+        super().__init__()
+        self.query: str = query
+        self.map: Optional[Any] = None
+        self.status_code: Optional[int] = None
+        self.raw_response: Optional[dict[str, Any]] = None
+
+
+class TavilyCrawlValue(AgentValue):
+    """
+    AgentValue wrapper for Tavily crawl responses.
+    """
+
+    def __init__(self, url: str):
+        super().__init__()
+        self.url: str = url
+        self.results: list[Any] = []
+        self.status_code: Optional[int] = None
+        self.raw_response: Optional[dict[str, Any]] = None
