@@ -19,7 +19,7 @@ from sidusai.core.types import (
 )
 
 from sidusai.core.plugin import (
-    ChatAgentValue, CompletedAgentTask
+    ChatAgentValue, CompletedAgentTask, StringAgentValue
 )
 
 from sidusai.core.plugin import (
