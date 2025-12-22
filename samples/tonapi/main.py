@@ -4,7 +4,7 @@ import sys
 # Ensure the parent directory is in the path for imports
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../..'))
 
-import sidusai as sai
+from sidusai.core.plugin import StringAgentValue
 import sidusai.plugins.tonapi as tonapi
 
 # Get API key from environment (optional - public endpoints work without it)
@@ -15,7 +15,7 @@ EXAMPLE_ACCOUNT = 'EQCkR1cGmnsE45N4K0otPl5EnxnRakmGqeJUNua5fkWhales'  # TON Whal
 EXAMPLE_JETTON = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'  # Example jetton
 
 
-def print_result(value: sai.StringAgentValue):
+def print_result(value: StringAgentValue):
     """Handler to print the result."""
     print(value.value)
     print('-' * 80)

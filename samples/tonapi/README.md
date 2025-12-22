@@ -66,7 +66,7 @@ if response.success:
 Use the specialized agent for more complex workflows:
 
 ```python
-import sidusai as sai
+from sidusai.core.plugin import StringAgentValue
 import sidusai.plugins.tonapi as tonapi
 
 # Create TonApi agent
@@ -74,7 +74,7 @@ agent = tonapi.TonApiAgent(api_key='your-api-key')
 agent.application_build()
 
 # Define result handler
-def handle_result(value: sai.StringAgentValue):
+def handle_result(value: StringAgentValue):
     print(value.value)
 
 # Query account information

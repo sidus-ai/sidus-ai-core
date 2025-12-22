@@ -77,41 +77,41 @@ class TonApiAgent(sai.Agent):
 
     def query_account(self, account_id: str, handler):
         if account_id is None: raise ValueError('Account ID cannot be None')
-        value = sai.StringAgentValue(account_id)
+        value = _cp.StringAgentValue(account_id)
         task = TonApiAccountInfoTask(self).data(value).then(handler)
         self.task_execute(task)
 
     def query_jettons(self, account_id: str, handler):
         if account_id is None: raise ValueError('Account ID cannot be None')
-        value = sai.StringAgentValue(account_id)
+        value = _cp.StringAgentValue(account_id)
         task = TonApiJettonBalanceTask(self).data(value).then(handler)
         self.task_execute(task)
 
     def query_nfts(self, account_id: str, handler):
         if account_id is None: raise ValueError('Account ID cannot be None')
-        value = sai.StringAgentValue(account_id)
+        value = _cp.StringAgentValue(account_id)
         task = TonApiNftTask(self).data(value).then(handler)
         self.task_execute(task)
 
     def query_transactions(self, account_id: str, handler):
         if account_id is None: raise ValueError('Account ID cannot be None')
-        value = sai.StringAgentValue(account_id)
+        value = _cp.StringAgentValue(account_id)
         task = TonApiTransactionTask(self).data(value).then(handler)
         self.task_execute(task)
 
     def query_jetton_info(self, jetton_id: str, handler):
         if jetton_id is None: raise ValueError('Jetton ID cannot be None')
-        value = sai.StringAgentValue(jetton_id)
+        value = _cp.StringAgentValue(jetton_id)
         task = TonApiJettonInfoTask(self).data(value).then(handler)
         self.task_execute(task)
 
     def query_blockchain_status(self, handler):
-        value = sai.StringAgentValue('')
+        value = _cp.StringAgentValue('')
         task = TonApiBlockchainStatusTask(self).data(value).then(handler)
         self.task_execute(task)
 
     def parse_address(self, address: str, handler):
         if address is None: raise ValueError('Address cannot be None')
-        value = sai.StringAgentValue(address)
+        value = _cp.StringAgentValue(address)
         task = TonApiParseAddressTask(self).data(value).then(handler)
         self.task_execute(task)
